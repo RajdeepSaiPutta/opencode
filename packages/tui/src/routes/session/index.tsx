@@ -138,6 +138,7 @@ const sessionBindingCommands = [
   "session.parent",
   "session.child.next",
   "session.child.previous",
+  "permission.auto_accept.toggle",
 ] as const
 
 const sessionGlobalBindingCommands = [
@@ -259,6 +260,7 @@ export function Session() {
   const [diffWrapMode] = kv.signal<"word" | "none">("diff_wrap_mode", "word")
   const [_animationsEnabled, _setAnimationsEnabled] = kv.signal("animations_enabled", true)
   const [showGenericToolOutput, setShowGenericToolOutput] = kv.signal("generic_tool_output_visibility", false)
+  const [autoaccept, setAutoaccept] = kv.signal<"none" | "edit">("permission_auto_accept", "edit")
 
   const wide = createMemo(() => dimensions().width > 120)
   const sidebarVisible = createMemo(() => {
@@ -666,6 +668,8 @@ export function Session() {
     {
       title: sidebarVisible() ? "Hide sidebar" : "Show sidebar",
       value: "session.sidebar.toggle",
+      search: "toggle sidebar",
+      keybind: "sidebar_toggle",
       category: "Session",
       run: () => {
         batch(() => {
@@ -679,6 +683,8 @@ export function Session() {
     {
       title: conceal() ? "Disable code concealment" : "Enable code concealment",
       value: "session.toggle.conceal",
+      search: "toggle code concealment",
+      keybind: "messages_toggle_conceal",
       category: "Session",
       run: () => {
         setConceal((prev) => !prev)
@@ -705,6 +711,8 @@ export function Session() {
         return "Expand thinking"
       })(),
       value: "session.toggle.thinking",
+      search: "toggle thinking",
+      keybind: "display_thinking",
       category: "Session",
       slash: {
         name: "thinking",
@@ -718,6 +726,8 @@ export function Session() {
     {
       title: showDetails() ? "Hide tool details" : "Show tool details",
       value: "session.toggle.actions",
+      search: "toggle tool details",
+      keybind: "tool_details",
       category: "Session",
       run: () => {
         setShowDetails((prev) => !prev)
@@ -725,11 +735,24 @@ export function Session() {
       },
     },
     {
-      title: "Toggle session scrollbar",
+      title: showScrollbar() ? "Hide session scrollbar" : "Show session scrollbar",
       value: "session.toggle.scrollbar",
+      search: "toggle session scrollbar",
+      keybind: "scrollbar_toggle",
       category: "Session",
       run: () => {
         setShowScrollbar((prev) => !prev)
+        dialog.clear()
+      },
+    },
+    {
+      title: autoaccept() === "none" ? "Enable autoedit" : "Disable autoedit",
+      value: "permission.auto_accept.toggle",
+      search: "toggle permissions",
+      keybind: "permission_auto_accept_toggle",
+      category: "Session",
+      run: () => {
+        setAutoaccept(() => (autoaccept() === "none" ? "edit" : "none"))
         dialog.clear()
       },
     },
